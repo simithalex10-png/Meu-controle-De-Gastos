@@ -53,6 +53,14 @@ button:active{transform:scale(.97);filter:brightness(.94)}button:focus-visible,i
 }
 @media(max-width:390px){.month{max-width:112px;font-size:10px}.formgrid{grid-template-columns:1fr}.kpi{font-size:18px}.quick-hero{padding:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Gráficos: acabamento editorial e leitura clara */
+.chartbox{padding:8px 3px 2px}
+.chartbox canvas{max-width:100%}
+.card .chartbox{isolation:isolate}
+.cardtitle span{letter-spacing:.2px}
+@media(min-width:1100px){.grid2 .chartbox{height:275px}.grid2:has(#reportCategory) .chartbox{height:310px}}
+@media(max-width:700px){.chartbox{height:245px}.grid2 .chartbox{height:250px}}
 </style></head>
 <body><div class="app">
 <aside class="side"><div class="brand"><small>Gestão financeira</small><h1>Atelier Financeiro</h1><p>Clareza para cada escolha.</p></div>
@@ -145,7 +153,34 @@ function renderBudgets(arr){let target=document.getElementById('budgetCards'),pr
 function renderGoals(){goalCards.innerHTML=db.goals.map(g=>{let p=Math.min(100,g.saved/g.target*100);return '<div class="card"><div class="cardtitle"><span class="eyebrow">Objetivo financeiro</span><button class="actions" onclick="removeItem(\'goals\',\''+g.id+'\')">Excluir</button></div><h3 style="font:600 20px Playfair Display;margin:0 0 8px">'+esc(g.name)+'</h3><div class="kpi">'+money(g.saved)+'</div><div class="sub">de '+money(g.target)+' • '+Math.round(p)+'% concluído</div><div class="progress"><i style="width:'+p+'%"></i></div><div class="sub">Prazo: '+dateFmt(g.date)+'</div><button class="btn secondary" style="margin-top:12px" onclick="addGoalValue(\''+g.id+'\')">Adicionar valor guardado</button></div>'}).join('')||'<div class="card empty">Nenhuma meta criada ainda.</div>'}
 function addGoalValue(id){let g=db.goals.find(x=>x.id===id);if(!g)return;let raw=prompt('Quanto deseja adicionar à meta?');if(raw===null)return;let v=Number(raw.replace(',','.'));if(Number.isFinite(v)&&v>0){g.saved=Number(g.saved||0)+v;if(save())notify('Progresso da meta atualizado.')}else alert('Informe um valor maior que zero.')}
 function renderAccounts(){accountRows.innerHTML=db.accounts.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td>'+esc(a.bank||'—')+'</td><td>'+esc(a.type)+'</td><td>'+money(a.limit)+'</td><td>'+esc(a.close||'—')+'</td><td>'+esc(a.due||'—')+'</td><td><button class="actions" onclick="removeItem(\'accounts\',\''+a.id+'\')">Excluir</button></td></tr>').join('');accountEmpty.style.display=db.accounts.length?'none':'block'}
-function draw(id,config){let el=document.getElementById(id);if(!el||typeof Chart==='undefined')return;if(charts[id])charts[id].destroy();charts[id]=new Chart(el,{...config,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{usePointStyle:true,boxWidth:8,font:{family:'DM Sans',size:10},color:'#697a72'}}},...config.options}})}
+function draw(id,config){
+ let el=document.getElementById(id);if(!el||typeof Chart==='undefined')return;
+ if(charts[id])charts[id].destroy();
+ const isDoughnut=config.type==='doughnut';
+ const baseOptions={
+  responsive:true,maintainAspectRatio:false,resizeDelay:120,
+  interaction:{mode:'index',intersect:false},
+  animation:{duration:850,easing:'easeOutQuart'},
+  layout:{padding:{top:8,right:10,bottom:4,left:4}},
+  plugins:{
+   legend:{position:isDoughnut?'bottom':'top',align:isDoughnut?'center':'end',
+    labels:{usePointStyle:true,pointStyle:'circle',boxWidth:7,boxHeight:7,padding:18,
+     font:{family:'DM Sans',size:10,weight:'600'},color:'#697a72'}},
+   tooltip:{backgroundColor:'#1b302b',titleColor:'#f7f5ef',bodyColor:'#e0e8e2',
+    padding:12,cornerRadius:10,displayColors:true,boxPadding:5,
+    titleFont:{family:'DM Sans',weight:'700',size:11},bodyFont:{family:'DM Sans',size:11},
+    callbacks:{label:function(ctx){let v=ctx.parsed&&typeof ctx.parsed==='object'?(ctx.parsed.y??ctx.parsed.x??0):ctx.parsed;return ' '+(ctx.dataset.label||ctx.label||'Valor')+': '+money(v)}}
+   }
+  },
+  scales:isDoughnut?{}:{
+   x:{grid:{display:false,drawBorder:false},border:{display:false},ticks:{color:'#87948d',font:{family:'DM Sans',size:10}}},
+   y:{beginAtZero:true,grid:{color:'#edf0eb',drawBorder:false},border:{display:false},ticks:{color:'#87948d',font:{family:'DM Sans',size:10},padding:9,callback:function(v){return v>=1000?'R$ '+(v/1000).toLocaleString('pt-BR')+' mil':'R$ '+v}}}
+  }
+ };
+ let merged={...baseOptions,...config.options,plugins:{...baseOptions.plugins,...(config.options||{}).plugins},scales:{...baseOptions.scales,...(config.options||{}).scales}};
+ if(isDoughnut){merged.cutout=config.options&&config.options.cutout||'72%';merged.plugins.legend.labels.padding=15}
+ charts[id]=new Chart(el,{...config,options:merged});
+}
 function renderCharts(arr){let months=Array.from({length:6},(_,i)=>{let d=new Date();d.setMonth(d.getMonth()-5+i);return d.toISOString().slice(0,7)});let labels=months.map(m=>new Date(m+'-02').toLocaleDateString('pt-BR',{month:'short'}));let vals=months.map(m=>{let a=db.transactions.filter(t=>inMonth(t,m));return{inc:total('income',a),out:total('expense',a)}});draw('flowChart',{type:'line',data:{labels,datasets:[{label:'Receitas',data:vals.map(x=>x.inc),borderColor:'#547968',backgroundColor:'#54796820',fill:true,tension:.35},{label:'Despesas',data:vals.map(x=>x.out),borderColor:'#bd8b79',backgroundColor:'#bd8b7920',fill:true,tension:.35}]},options:{scales:{y:{beginAtZero:true,ticks:{callback:v=>'R$ '+v}},x:{grid:{display:false}}}}});let by={};arr.filter(t=>t.type==='expense').forEach(t=>by[t.category]=(by[t.category]||0)+t.amount);let entries=Object.entries(by).sort((a,b)=>b[1]-a[1]);draw('categoryChart',{type:'doughnut',data:{labels:entries.map(x=>x[0]),datasets:[{data:entries.map(x=>x[1]),backgroundColor:['#25483e','#b89b65','#8da89a','#bd7169','#a5a08d','#547968','#d5c6a4','#778c85'],borderWidth:0,hoverOffset:6}]},options:{cutout:'68%'}});draw('reportCategory',{type:'bar',data:{labels:entries.map(x=>x[0]),datasets:[{label:'Despesas',data:entries.map(x=>x[1]),backgroundColor:'#547968',borderRadius:5}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true},y:{grid:{display:false}}}}});draw('reportFlow',{type:'bar',data:{labels,datasets:[{label:'Receitas',data:vals.map(x=>x.inc),backgroundColor:'#547968',borderRadius:4},{label:'Despesas',data:vals.map(x=>x.out),backgroundColor:'#c28b78',borderRadius:4}]},options:{scales:{y:{beginAtZero:true},x:{grid:{display:false}}}}})}
 function renderReports(arr){let inc=total('income',arr),out=total('expense',arr),net=inc-out,planned=arr.reduce((s,t)=>s+Number(t.planned||0),0);reportSummary.innerHTML=[['Receitas',money(inc)],['Despesas',money(out)],['Resultado',money(net)],['Valores previstos',money(planned)],['Diferença previsto x realizado',money(planned-out)],['Movimentações',arr.length]].map(x=>'<div class="card"><div class="sub">'+x[0]+'</div><div class="kpi">'+x[1]+'</div></div>').join('')}
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-atelier-financeiro.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Backup preparado para download.')}
