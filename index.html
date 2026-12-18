@@ -109,7 +109,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <script>
 const CATS=['Moradia','Água e esgoto','Energia elétrica','Internet e telefone','Alimentação','Mercado','Restaurantes','Transporte','Saúde','Educação','Lazer','Assinaturas','Compras pessoais','Vestuário','Pets','Impostos e taxas','Salário','Renda extra','Investimentos','Dívidas','Presentes','Viagens','Outros'];
 const KEY='atelier-financeiro-v1';let db=load();let charts={};let month=localDate().slice(0,7);
-function uid(){return globalThis.crypto&&crypto.randomUUID?uid():String(Date.now())+'-'+Math.random().toString(36).slice(2)}
+function uid(){return globalThis.crypto&&crypto.randomUUID?globalThis.crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2)}
 function emptyDB(){return{transactions:[],budgets:[],goals:[],accounts:[]}}
 function load(){try{let d=JSON.parse(localStorage.getItem(KEY));if(!d||typeof d!=='object')return emptyDB();return{transactions:Array.isArray(d.transactions)?d.transactions:[],budgets:Array.isArray(d.budgets)?d.budgets:[],goals:Array.isArray(d.goals)?d.goals:[],accounts:Array.isArray(d.accounts)?d.accounts:[]}}catch(e){return emptyDB()}}
 function localDate(){let d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
