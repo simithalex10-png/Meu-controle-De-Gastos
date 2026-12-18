@@ -78,6 +78,43 @@ button:active{transform:scale(.97);filter:brightness(.94)}button:focus-visible,i
 .cardtitle span{letter-spacing:.2px}
 @media(min-width:1100px){.grid2 .chartbox{height:275px}.grid2:has(#reportCategory) .chartbox{height:310px}}
 @media(max-width:700px){.chartbox{height:245px}.grid2 .chartbox{height:250px}}
+
+/* Refinamento visual: controles mais suaves e contemporâneos */
+:root{--radius-control:14px}
+button,.btn,.nav button,.mobile-dock button,.actions button,.close{transition:background .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.btn{border-radius:999px;padding:12px 19px;letter-spacing:.1px;box-shadow:0 5px 14px #25483e18}
+.btn.secondary{border:1px solid #e6e8df;border-radius:999px;background:#fff;color:var(--green)}
+.btn:hover{box-shadow:0 8px 20px #25483e22;transform:translateY(-1px)}
+.field input,.field select,.field textarea,.filters input,.filters select,.month{
+  border:1px solid #e5e8e0;border-radius:14px;background-color:#fff;padding:12px 15px;
+  box-shadow:0 2px 7px #1b302b06;transition:border-color .2s,box-shadow .2s,background .2s
+}
+.field select,.filters select{appearance:none;-webkit-appearance:none;padding-right:40px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236d8075' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;background-size:16px
+}
+.field input:hover,.field select:hover,.field textarea:hover,.filters input:hover,.filters select:hover{border-color:#c5d0c5}
+.field input:focus,.field select:focus,.field textarea:focus,.filters input:focus,.filters select:focus{
+  border-color:#8ca995;background-color:#fff;box-shadow:0 0 0 4px #54796816;outline:0
+}
+.field input::placeholder,.field textarea::placeholder,.filters input::placeholder{color:#a4ada6}
+.card,.goal,.modalbox,.notice{border-radius:20px}
+.card{box-shadow:0 8px 28px #1c302c08}
+.pill{padding:6px 11px;border-radius:999px;font-size:10px;font-weight:700}
+.close{width:36px;height:36px;border-radius:50%;background:#eef0e9;color:#52665a}
+.close:hover{background:#e1e7dd}
+.actions button{border-radius:999px}
+.table th{letter-spacing:.4px}
+.progress{height:9px;border-radius:999px}
+.month{border-radius:999px}
+.nav button{border-radius:13px}
+.mobile-dock button{border-radius:14px}
+@media(max-width:700px){
+  .btn{min-height:44px}
+  .field input,.field select,.field textarea,.filters input,.filters select{border-radius:13px}
+  .card{border-radius:17px}
+}
+
 </style></head>
 <body><div class="app">
 <aside class="side"><div class="brand"><small>Finanças pessoais</small><h1>Atelier Financeiro</h1><p>Clareza para cada escolha.</p></div>
