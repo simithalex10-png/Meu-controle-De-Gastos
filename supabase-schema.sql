@@ -29,3 +29,16 @@ using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
 
 -- A tabela não deve ser pública. Não crie políticas para anon.
+
+-- Habilita atualizações em tempo real para que outros dispositivos recebam mudanças.
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'finance_data'
+  ) then
+    alter publication supabase_realtime add table public.finance_data;
+  end if;
+end $$;
